@@ -2,9 +2,12 @@ import React from 'react';
 import {AbsoluteFill, Audio, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {AUDIO, SFX_CUES, TALKING_HEAD, VIDEO} from '../config';
 import manifest from '../generated/manifest.json';
+import {toReal} from '../lib/timeline';
+
+const TH_RANGES = TALKING_HEAD.ranges.map(([a, b], i) => ({a: toReal(a), b: b >= VIDEO.durationInFrames ? b : toReal(b), kind: i === 0 ? 'hook' : i === TALKING_HEAD.ranges.length - 1 ? 'cta' : 'mid'}));
 
 export const hasTalkingHead = Boolean(manifest.talkingHead);
-export const isTalkingHeadFrame = (f: number) => hasTalkingHead && TALKING_HEAD.ranges.some(([a, b]) => f >= a && f < b);
+export const isTalkingHeadFrame = (f: number) => hasTalkingHead && TH_RANGES.some(({a, b}) => f >= a && f < b);
 
 /** Talking-head layer: one continuous take, shown only inside TALKING_HEAD.ranges, kept in sync. */
 export const TalkingHeadLayer: React.FC = () => {
@@ -12,21 +15,21 @@ export const TalkingHeadLayer: React.FC = () => {
   const src = staticFile(manifest.talkingHead);
   return (
     <>
-      {TALKING_HEAD.ranges.map(([a, b]) => (
+      {TH_RANGES.map(({a, b, kind}) => (
         <Sequence key={a} from={a} durationInFrames={b - a} layout="none">
-          <THClip src={src} from={a} len={b - a} />
+          <THClip src={src} from={a} len={b - a} kind={kind} />
         </Sequence>
       ))}
     </>
   );
 };
 
-const THClip: React.FC<{src: string; from: number; len: number}> = ({src, from, len}) => {
+const THClip: React.FC<{src: string; from: number; len: number; kind: string}> = ({src, from, len, kind}) => {
   const f = useCurrentFrame();
   const global = from + f;
   let zoom = 1;
-  if (from === 0) zoom = interpolate(f, [0, len], TALKING_HEAD.hookZoom);
-  if (from === 1500) zoom = interpolate(f, [0, len], TALKING_HEAD.ctaZoom);
+  if (kind === 'hook') zoom = interpolate(f, [0, len], TALKING_HEAD.hookZoom);
+  if (kind === 'cta') zoom = interpolate(f, [0, len], TALKING_HEAD.ctaZoom);
   return (
     <AbsoluteFill>
       <OffthreadVideo
@@ -67,7 +70,7 @@ export const Soundtrack: React.FC = () => {
         />
       )}
       {SFX_CUES.map((c, i) => (
-        <Sequence key={i} from={c.frame} durationInFrames={60} layout="none">
+        <Sequence key={i} from={toReal(c.frame)} durationInFrames={60} layout="none">
           <Audio src={staticFile(`sfx/${c.sfx}.wav`)} volume={(hasVoice ? AUDIO.sfxVolumeUnderVoice : AUDIO.sfxVolume) * (c.gain ?? 1)} />
         </Sequence>
       ))}

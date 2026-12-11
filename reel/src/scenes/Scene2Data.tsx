@@ -2,9 +2,10 @@ import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {useThree} from '@react-three/fiber';
 import {ThreeCanvas} from '@remotion/three';
-import {AbsoluteFill, Easing, interpolate, OffthreadVideo, Sequence, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Easing, interpolate, OffthreadVideo, Sequence, useVideoConfig} from 'remotion';
 import {BROLL_CUTS, COLORS, FONT_STACK, SOURCE_TAG, VIDEO} from '../config';
 import {clamp, pop, ramp} from '../lib/anim';
+import {sf, useT} from '../lib/timeline';
 import {bnNum} from '../lib/bn';
 import {applyCam, buildCamera, CamSpec, mixCam, project, seeded} from '../lib/three-utils';
 import {CITIES, DIGNIFIED, STUDY} from '../data/study';
@@ -20,7 +21,7 @@ const ease = Easing.bezier(0.65, 0, 0.35, 1);
 
 /** Growth 0..1 of each bar at local frame f. */
 const growth = (i: number, f: number) => {
-  if (i === 0) return ramp(f, 70, 60, Easing.bezier(0.16, 1, 0.3, 1));
+  if (i === 0) return ramp(f, 92, 62, Easing.bezier(0.16, 1, 0.3, 1));
   if (i === LAST) return ramp(f, 338, 36, Easing.bezier(0.16, 1, 0.3, 1));
   return ramp(f, 296 + i * 5, 26);
 };
@@ -45,7 +46,7 @@ export const cameraAt = (f: number): CamSpec => {
 const barColor = (i: number) => (i === 0 ? COLORS.red : i === LAST ? COLORS.green : '#475569');
 
 const Chart3D: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useT('data');
   const {camera} = useThree();
   applyCam(camera, cameraAt(f));
   const box = useMemo(() => new THREE.BoxGeometry(1.1, 1, 1.1), []);
@@ -112,12 +113,12 @@ const Label: React.FC<{x: number; y: number; children: React.ReactNode; opacity:
 );
 
 const ChartLabels: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useT('data');
   const {width, height} = useVideoConfig();
   const cam = buildCamera(cameraAt(f), width / height);
   const plane = project(cam, [X(0) + 1.3, H(DIGNIFIED), 1.3], width, height);
   const planeIn = ramp(f, 200, 16);
-  const ratioIn = pop(f, 398, {damping: 10, stiffness: 180});
+  const ratioIn = pop(f, 410, {damping: 10, stiffness: 180});
   const mym = project(cam, [X(LAST), H(CITIES[LAST].cost) + 0.2, 0], width, height);
   return (
     <AbsoluteFill style={{fontFamily: FONT_STACK, fontWeight: 700}}>
@@ -126,7 +127,7 @@ const ChartLabels: React.FC = () => {
         const hero = i === 0 || i === LAST;
         const top = project(cam, [X(i), H(c.cost) * g + 0.25, 0], width, height);
         const base = project(cam, [X(i), 0, 0.9], width, height);
-        const vis = hero ? Math.min(1, g * 3) : Math.min(1, g * 3) * (f > 300 ? 1 : 0) * (1 - 0.75 * ramp(f, 396, 10));
+        const vis = hero ? Math.min(1, g * 3) : Math.min(1, g * 3) * (f > 300 ? 1 : 0) * (1 - 0.75 * ramp(f, 408, 10));
         const color = barColor(i);
         const size = hero ? 58 : 28;
         return (
@@ -163,7 +164,7 @@ const ChartLabels: React.FC = () => {
         style={{
           position: 'absolute',
           left: width * 0.56,
-          top: Math.min(mym.y - 270, 860),
+          top: Math.max(plane.y + 150, Math.min(mym.y - 200, 900)),
           whiteSpace: 'nowrap',
           transform: `translate(-50%, 0) scale(${ratioIn * (1 + 0.05 * Math.sin(f / 4))}) rotate(-3deg)`,
           opacity: Math.min(1, ratioIn * 2),
@@ -179,7 +180,7 @@ const ChartLabels: React.FC = () => {
 
 // ---------- B-roll cut #1 placeholder: the study document ----------
 const StudyCard: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useT('data');
   const p = pop(f, 0, {damping: 16, stiffness: 120});
   const hl = ramp(f, 14, 24);
   const chip = (t: string, d: number) => (
@@ -215,7 +216,7 @@ const StudyCard: React.FC = () => {
 
 // ---------- B-roll cut #2 placeholder: 80k dignified life ----------
 const Coins3D: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useT('data');
   const {camera} = useThree();
   applyCam(camera, {pos: [0, 0, 14], target: [0, 0, 0], fov: 55});
   const coins = useMemo(() => {
@@ -238,7 +239,7 @@ const Coins3D: React.FC = () => {
 };
 
 const DignifiedCut: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useT('data');
   const {width, height} = useVideoConfig();
   const p = pop(f, 2, {damping: 11, stiffness: 170});
   return (
@@ -266,7 +267,7 @@ const DignifiedCut: React.FC = () => {
 
 /** A real b-roll clip if supplied, otherwise the animated placeholder. */
 const Cut: React.FC<{index: number; children: React.ReactNode}> = ({index, children}) => {
-  const f = useCurrentFrame();
+  const f = useT('data');
   const {durationInFrames} = useVideoConfig();
   const src = brollSrc(index);
   const o = interpolate(f, [0, 4, durationInFrames - 4, durationInFrames], [0, 1, 1, 0], clamp);
@@ -286,7 +287,7 @@ const Cut: React.FC<{index: number; children: React.ReactNode}> = ({index, child
 };
 
 export const Scene2Data: React.FC<{sceneFrom: number}> = ({sceneFrom}) => {
-  const f = useCurrentFrame();
+  const f = useT('data');
   const {width, height} = useVideoConfig();
   const badge = pop(f, 66, {damping: 15});
   return (
@@ -306,7 +307,7 @@ export const Scene2Data: React.FC<{sceneFrom: number}> = ({sceneFrom}) => {
         </Glass>
       </div>
       {BROLL_CUTS.map((c, i) => (
-        <Sequence key={i} from={c.from - sceneFrom} durationInFrames={c.to - c.from}>
+        <Sequence key={i} from={sf('data', c.from - sceneFrom)} durationInFrames={sf('data', c.to - c.from)}>
           <Cut index={i}>{i === 0 ? <StudyCard /> : <DignifiedCut />}</Cut>
         </Sequence>
       ))}

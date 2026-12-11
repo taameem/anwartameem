@@ -1,13 +1,14 @@
 import React from 'react';
-import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, interpolate} from 'remotion';
 import {COLORS, FONT_STACK} from '../config';
 import {clamp, pop, ramp, shake} from '../lib/anim';
+import {sf, useT} from '../lib/timeline';
 import {bnNum} from '../lib/bn';
 import {Emoji, Glass, Headline, Pill} from '../components/ui';
 import {DHAKA, MYMENSINGH} from '../data/study';
 
 const Row: React.FC<{city: string; value: number; color: string; mark: string; delay: number; dir: 1 | -1}> = ({city, value, color, mark, delay, dir}) => {
-  const f = useCurrentFrame();
+  const f = useT('hook');
   const p = pop(f, delay, {damping: 15, stiffness: 140});
   const count = interpolate(f, [delay + 4, delay + 34], [0, value], {...clamp, easing: (t) => 1 - Math.pow(1 - t, 3)});
   const markPop = pop(f, delay + 34, {damping: 8, stiffness: 240});
@@ -34,11 +35,11 @@ const Row: React.FC<{city: string; value: number; color: string; mark: string; d
 };
 
 export const Scene1Hook: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useT('hook');
   const push = interpolate(f, [0, 150], [1, 1.07]);
-  const kick = ramp(f, 0, 14);
-  const stamp = pop(f, 110, {damping: 10, stiffness: 200});
-  const sh = shake(f, 112, 12, 16);
+  const kick = ramp(f, -8, 14); // already half-in on frame 0 (thumbnail)
+  const stamp = pop(f, 132, {damping: 10, stiffness: 200});
+  const sh = shake(f, 134, 12, 16);
   return (
     <AbsoluteFill style={{alignItems: 'center', transform: `scale(${push}) translate(${sh.x}px, ${sh.y}px)`}}>
       <div style={{position: 'absolute', top: 380, opacity: kick, transform: `translateY(${(1 - kick) * -30}px)`}}>
@@ -47,7 +48,7 @@ export const Scene1Hook: React.FC = () => {
         </Pill>
       </div>
       <div style={{position: 'absolute', top: 530, display: 'flex', flexDirection: 'column', gap: 36, alignItems: 'center'}}>
-        <Row city="ঢাকা" value={DHAKA} color={COLORS.red} mark="❌" delay={6} dir={-1} />
+        <Row city="ঢাকা" value={DHAKA} color={COLORS.red} mark="❌" delay={-6} dir={-1} />
         <div style={{fontFamily: FONT_STACK, fontWeight: 700, fontSize: 44, color: COLORS.muted, opacity: ramp(f, 26, 10), letterSpacing: 4}}>বনাম</div>
         <Row city="ময়মনসিংহ" value={MYMENSINGH} color={COLORS.green} mark="✅" delay={30} dir={1} />
       </div>

@@ -20,8 +20,9 @@ const link = (f) => {
   if (!f) return null;
   const src = path.join(assetsDir, f);
   const dst = path.join(publicDir, f);
+  // Hard link (no extra disk) or copy: Remotion's bundler does not serve symlinks.
   try {
-    fs.symlinkSync(src, dst);
+    fs.linkSync(src, dst);
   } catch {
     fs.copyFileSync(src, dst);
   }
@@ -41,6 +42,8 @@ const manifest = {
   voiceover: link(voiceover),
   bgm: link(bgm),
   srt: srtFile ? parseSrt(fs.readFileSync(path.join(assetsDir, srtFile), 'utf8')) : null,
+  // speech span per scene (from scripts/build-voiceover.mjs) so captions follow the real voice
+  voTiming: voiceover && fs.existsSync(path.join(assetsDir, 'vo', 'timing.json')) ? JSON.parse(fs.readFileSync(path.join(assetsDir, 'vo', 'timing.json'), 'utf8')) : null,
 };
 fs.writeFileSync(path.join(root, 'src/generated/manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 
@@ -51,5 +54,5 @@ console.log('[assets] talking head :', talkingHead ?? '— (animated placeholder
 console.log('[assets] b-roll       :', manifest.broll.length ? manifest.broll.join(', ') : '— (animated placeholder)');
 console.log('[assets] voiceover    :', voiceover ?? '— (none; run with captions + SFX only)');
 console.log('[assets] bgm          :', bgm ?? '— (none)');
-console.log('[assets] subtitles    :', srtFile ? `${srtFile} (${manifest.srt.length} cues, overrides auto timing)` : 'auto-timed from src/data/script.js');
+console.log('[assets] subtitles    :', srtFile ? `${srtFile} (${manifest.srt.length} cues, overrides auto timing)` : manifest.voTiming ? 'word-synced to the voiceover (assets/vo/timing.json)' : 'auto-timed from src/data/script.js');
 if (unused.length) console.log('[assets] ignored (rename to use):', unused.join(', '));

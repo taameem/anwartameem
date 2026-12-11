@@ -1,7 +1,8 @@
 import React from 'react';
-import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, interpolate} from 'remotion';
 import {COLORS, FONT_STACK} from '../config';
 import {clamp, pop, ramp} from '../lib/anim';
+import {sf, useT} from '../lib/timeline';
 import {Emoji, Glass, Headline} from '../components/ui';
 
 const Option: React.FC<{emoji: string; title: string; sub: string; color: string; glow: number}> = ({emoji, title, sub, color, glow}) => (
@@ -13,13 +14,13 @@ const Option: React.FC<{emoji: string; title: string; sub: string; color: string
 );
 
 export const Scene5CTA: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useT('cta');
   const zoom = interpolate(f, [0, 300], [1, 1.08]);
   const h = pop(f, 4, {damping: 12});
   const cards = pop(f, 22, {damping: 14});
   const swap = ramp(f, 190, 16);
   const share = pop(f, 198, {damping: 13});
-  const cm = pop(f, 100, {damping: 9, stiffness: 220});
+  const cm = pop(f, 150, {damping: 9, stiffness: 220});
   const alt = (Math.sin(f / 9) + 1) / 2;
   return (
     <AbsoluteFill style={{transform: `scale(${zoom})`}}>
@@ -50,7 +51,7 @@ export const Scene5CTA: React.FC = () => {
           কমেন্টে জানান <Emoji size={76}>👇</Emoji>
         </Headline>
       </div>
-      <div style={{position: 'absolute', top: 1125, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: ramp(f, 110, 10)}}>
+      <div style={{position: 'absolute', top: 1125, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: ramp(f, 158, 10)}}>
         {[0, 1, 2].map((i) => {
           const ph = ((f - i * 6) % 30) / 30;
           return (

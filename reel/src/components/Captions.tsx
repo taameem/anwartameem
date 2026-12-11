@@ -5,6 +5,7 @@ import {SCRIPT} from '../data/script.js';
 import {buildCaptions, captionsFromSrt} from '../lib/captions.js';
 import manifest from '../generated/manifest.json';
 import {pop} from '../lib/anim';
+import {WORD_FRAMES} from '../lib/timeline';
 
 type Word = {text: string; color: 'y' | 'g' | 'r' | null; start: number};
 type Chunk = {start: number; end: number; words: Word[]};
@@ -14,7 +15,7 @@ const COLOR = {y: COLORS.yellow, g: COLORS.green, r: COLORS.red} as const;
 export const Captions: React.FC = () => {
   const frame = useCurrentFrame();
   const chunks: Chunk[] = useMemo(
-    () => (manifest.srt ? captionsFromSrt(manifest.srt, 30) : buildCaptions(SCRIPT)) as Chunk[],
+    () => (manifest.srt ? captionsFromSrt(manifest.srt, 30) : buildCaptions(SCRIPT, WORD_FRAMES)) as Chunk[],
     [],
   );
   const chunk = chunks.find((c) => frame >= c.start && frame < c.end);

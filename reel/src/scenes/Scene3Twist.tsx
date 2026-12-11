@@ -2,22 +2,23 @@ import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {useThree} from '@react-three/fiber';
 import {ThreeCanvas} from '@remotion/three';
-import {AbsoluteFill, interpolate, Sequence, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, interpolate, Sequence, useVideoConfig} from 'remotion';
 import {COLORS, FONT_STACK} from '../config';
 import {clamp, pop, ramp, shake} from '../lib/anim';
+import {sf, useT} from '../lib/timeline';
 import {applyCam, seeded} from '../lib/three-utils';
 import {Emoji, Glass, Headline, Pill} from '../components/ui';
 import {RATIO, STUDY} from '../data/study';
 
 // ---------------- Phase A: Dhaka rent trap ----------------
 const RentTrap: React.FC = () => {
-  const f = useCurrentFrame(); // local to phase (0..300)
+  const f = useT('twist'); // local to phase (0..300)
   const inP = pop(f, 0, {damping: 16, stiffness: 120});
-  const fill = interpolate(f, [110, 160, 175, 215], [0, 50, 50, 65], {...clamp, easing: (t) => 1 - Math.pow(1 - t, 3)});
-  const strike = ramp(f, 252, 12);
-  const stamp = pop(f, 258, {damping: 9, stiffness: 220});
-  const sh = shake(f, 255, 12, 14);
-  const exit = ramp(f, 286, 14);
+  const fill = interpolate(f, [150, 182, 192, 222], [0, 50, 50, 65], {...clamp, easing: (t) => 1 - Math.pow(1 - t, 3)});
+  const strike = ramp(f, 326, 12);
+  const stamp = pop(f, 332, {damping: 9, stiffness: 220});
+  const sh = shake(f, 329, 12, 14);
+  const exit = ramp(f, 346, 14);
   return (
     <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
       <div
@@ -45,7 +46,7 @@ const RentTrap: React.FC = () => {
             </div>
             <div style={{position: 'absolute', right: 26, top: 30, fontSize: 34, color: COLORS.muted}}>বাকি সবকিছু</div>
           </div>
-          <div style={{display: 'flex', alignItems: 'center', gap: 16, marginTop: 34, fontSize: 40, color: '#fff', opacity: ramp(f, 225, 10)}}>
+          <div style={{display: 'flex', alignItems: 'center', gap: 16, marginTop: 34, fontSize: 40, color: '#fff', opacity: ramp(f, 226, 10)}}>
             <Emoji size={44}>⚠️</Emoji> আয়ের অর্ধেকের বেশি শুধু ভাড়ায়!
           </div>
         </Glass>
@@ -109,7 +110,7 @@ const Rocket: React.FC<{t: number}> = ({t}) => {
 };
 
 const Runway3D: React.FC = () => {
-  const t = useCurrentFrame();
+  const t = useT('twist');
   const {camera} = useThree();
   const {z, y} = rocketState(t);
   applyCam(camera, {pos: [1.5, 1.7 + y * 0.85, z + 5.6], target: [0, y + 0.3, z - 2.5], fov: 55});
@@ -164,7 +165,7 @@ const Runway3D: React.FC = () => {
 };
 
 const RunwayCard: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useT('twist');
   const inP = pop(f, 18, {damping: 15});
   const dhakaW = ramp(f, 34, 20) * (1 / RATIO) * 100;
   const mymW = ramp(f, 48, 40) * 100;
@@ -198,24 +199,24 @@ const RunwayCard: React.FC = () => {
 };
 
 export const Scene3Twist: React.FC<{compact?: boolean}> = ({compact}) => {
-  const f = useCurrentFrame();
+  const f = useT('twist');
   const {width, height} = useVideoConfig();
   const h = pop(f, 6, {damping: 14});
   return (
     <AbsoluteFill>
       {!compact && (
-        <Sequence from={300} layout="none">
-          <AbsoluteFill style={{opacity: interpolate(f, [300, 318], [0, 1], clamp)}}>
+        <Sequence from={sf('twist', 358)} layout="none">
+          <AbsoluteFill style={{opacity: interpolate(f, [358, 374], [0, 1], clamp)}}>
             <ThreeCanvas width={width} height={height} gl={{antialias: true, alpha: true, preserveDrawingBuffer: true}}>
               <Runway3D />
             </ThreeCanvas>
           </AbsoluteFill>
         </Sequence>
       )}
-      <Sequence durationInFrames={302}>
+      <Sequence durationInFrames={sf('twist', 362)}>
         <RentTrap />
       </Sequence>
-      <Sequence from={300}>
+      <Sequence from={sf('twist', 358)}>
         <RunwayCard />
       </Sequence>
       <div style={{position: 'absolute', top: 225, left: 0, right: 0, transform: `scale(${0.6 + h * 0.4})`, opacity: h}}>

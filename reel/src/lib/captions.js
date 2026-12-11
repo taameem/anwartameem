@@ -61,13 +61,14 @@ export function chunkWords(words) {
 }
 
 /** Distribute a scene's words over its frame window by reading weight. */
-export function timeScene(scene, {padStart = 4, padEnd = 6} = {}) {
+export function timeScene(scene, {padStart = 4, padEnd = 6, speech = null} = {}) {
   const words = parseMarkup(scene.vo);
   const chunks = chunkWords(words);
   const weight = (w) => w.text.length + 3 + (BREAK_AFTER.test(w.text) ? 7 : 0);
   const total = words.reduce((s, w) => s + weight(w), 0);
-  const start = scene.from + padStart;
-  const span = scene.to - padEnd - start;
+  // With a real voice track, spread words over the measured speech span instead of the scene.
+  const start = speech ? speech.from : scene.from + padStart;
+  const span = (speech ? speech.to : scene.to - padEnd) - start;
   let acc = 0;
   const timed = [];
   for (const chunk of chunks) {
@@ -84,8 +85,29 @@ export function timeScene(scene, {padStart = 4, padEnd = 6} = {}) {
   return timed;
 }
 
-export function buildCaptions(script) {
-  return script.flatMap((s) => timeScene(s));
+/**
+ * Build all caption chunks. With `wordFrames` ({sceneId: [frame per script word]}, from
+ * scripts/build-voiceover.mjs) every word lights up exactly when it is spoken; otherwise
+ * words are spread over each scene by reading weight.
+ */
+/** @param {any[]} script @param {Record<string, number[]> | null} [wordFrames] */
+export function buildCaptions(script, wordFrames = null) {
+  if (!wordFrames) return script.flatMap((s) => timeScene(s));
+  const all = [];
+  for (const s of script) {
+    const frames = wordFrames[s.id];
+    if (!frames) {
+      all.push(...timeScene(s));
+      continue;
+    }
+    let k = 0;
+    for (const chunk of chunkWords(parseMarkup(s.vo))) {
+      const words = chunk.map((w) => ({...w, start: frames[k++]}));
+      all.push({start: Math.max(0, words[0].start - 2), end: 0, words, scene: s.id});
+    }
+  }
+  for (let i = 0; i < all.length; i++) all[i].end = i < all.length - 1 ? all[i + 1].start : script.at(-1).to;
+  return all;
 }
 
 /** Captions from a user-supplied SRT (already parsed to {start,end,text} in seconds). */

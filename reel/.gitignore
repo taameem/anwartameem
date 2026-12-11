@@ -4,3 +4,4 @@ public/sfx/
 out/*.png
 out/stills/
 .cache/
+assets/voiceover.wav

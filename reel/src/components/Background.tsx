@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import {useThree} from '@react-three/fiber';
 import {ThreeCanvas} from '@remotion/three';
 import {AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
-import {COLORS, SCENES} from '../config';
+import {COLORS} from '../config';
+import {REAL as SCENES} from '../lib/timeline';
 import {applyCam, seeded} from '../lib/three-utils';
 
 /** Per-scene accent tint for the glows / particles. */

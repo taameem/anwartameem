@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Sequence, useCurrentFrame} from 'remotion';
-import {SCENES} from './config';
+import {REAL} from './lib/timeline';
 import {loadFonts} from './lib/fonts';
 import {Background, Finish} from './components/Background';
 import {Captions} from './components/Captions';
@@ -14,7 +14,7 @@ import {Scene5CTA} from './scenes/Scene5CTA';
 
 loadFonts();
 
-const S = Object.fromEntries(SCENES.map((s) => [s.id, s]));
+const S = Object.fromEntries(REAL.map((s) => [s.id, s]));
 
 export const Reel: React.FC = () => {
   const frame = useCurrentFrame();

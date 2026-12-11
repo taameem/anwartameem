@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "60s 9:16 Bangla Reel: Dhaka vs Mymensingh cost of living (Remotion)",
   "scripts": {
-    "prepare-assets": "node scripts/scan-assets.mjs && node scripts/gen-sfx.mjs && node scripts/gen-subs.mjs",
+    "prepare-assets": "node scripts/build-voiceover.mjs && node scripts/scan-assets.mjs && node scripts/gen-sfx.mjs && node scripts/gen-subs.mjs",
     "preview": "npm run prepare-assets && remotion studio src/index.ts",
     "build": "npm run prepare-assets && node scripts/render.mjs",
     "stills": "npm run prepare-assets && node scripts/render.mjs --stills"

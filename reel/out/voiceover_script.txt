@@ -6,22 +6,24 @@ assets/voiceover.mp3 (or a 60 s talking-head take in assets/talking_head.mp4)
 and run `npm run build`. For exact caption sync, edit out/subtitles.srt to match
 your take and save it as assets/subtitles.srt.
 
-[0:00 – 0:05] frames 0–150 · The Hook
-(24 words in 5s ≈ 4.8 words/sec)
+Voice track: assets/voiceover.wav (sped up 1.2965x to fit; scenes retimed to the narration)
+
+[0:00 – 0:08] frames 0–249 · The Hook
+(24 words in 8.3s ≈ 2.9 words/sec)
 সবাই বলে বড় কিছু করতে হলে ঢাকায় যেতেই হবে— কিন্তু এই একটা সরকারি রিপোর্ট প্রমাণ করে, ঢাকায় যাওয়াটা অনেকের জন্য সবচেয়ে বড় আর্থিক ফাঁদ!
 
-[0:05 – 0:20] frames 150–600 · The Shocking Data
-(44 words in 15s ≈ 2.9 words/sec)
+[0:08 – 0:24] frames 249–730 · The Shocking Data
+(44 words in 16.033333333333335s ≈ 2.7 words/sec)
 সাস্ট আর এনএপিডি-র নতুন গবেষণায় দেখা গেছে, ঢাকায় একটা পরিবারের ন্যূনতম বেঁচে থাকার খরচ মাসে ৭৭ হাজার ২৭৬ টাকা— আর মোটামুটি সম্মানের সাথে বাঁচতে লাগে অন্তত ৮০ হাজার! অথচ দেশের সবচেয়ে কম খরচ ময়মনসিংহে— মাত্র ১৭ হাজার ৩০৩ টাকা। প্রায় সাড়ে চার গুণ কম!
 
-[0:20 – 0:38] frames 600–1140 · Personal Twist: The Mymensingh Cheat Code
-(45 words in 18s ≈ 2.5 words/sec)
+[0:24 – 0:39] frames 730–1191 · Personal Twist: The Mymensingh Cheat Code
+(45 words in 15.366666666666667s ≈ 2.9 words/sec)
 এই হিসাবটা আমি অনেক আগেই বুঝেছিলাম। আমার হাতে বড় কোনো ক্যাপিটাল ছিল না। আমি যদি ঢাকার ৫০-৬৫ শতাংশ বাড়িভাড়ার চাপে পড়তাম, তাহলে কোনোদিনই ইন্টারন্যাশনাল রিস্ক নেওয়ার সাহস পেতাম না। ময়মনসিংহে থেকে যাওয়ার কারণেই আমার খরচ কম ছিল— আর সেটাই আমাকে বড় রিস্ক নেওয়ার ফ্রিডম দিয়েছে।
 
-[0:38 – 0:50] frames 1140–1500 · The Mindset Shift
-(29 words in 12s ≈ 2.4 words/sec)
+[0:39 – 0:49] frames 1191–1484 · The Mindset Shift
+(29 words in 9.766666666666667s ≈ 3.0 words/sec)
 আজকের যুগে আপনার হাতে ইন্টারনেট থাকলে, ময়মনসিংহ বা যেকোনো জেলা শহর থেকেই পুরো পৃথিবীর সাথে কাজ করা সম্ভব। আগে নিজের খরচ কমান, রানওয়ে তৈরি করেন— তারপর বড় রিস্ক নেন।
 
-[0:50 – 1:00] frames 1500–1800 · The Viral CTA
-(36 words in 10s ≈ 3.6 words/sec)
+[0:49 – 1:00] frames 1484–1800 · The Viral CTA
+(36 words in 10.533333333333333s ≈ 3.4 words/sec)
 আপনি কি মনে করেন— বড় রিস্ক নিতে ঢাকায় যাওয়া জরুরি, নাকি নিজের শহরে থেকে গ্লোবাল কাজ করা বেশি স্মার্ট? কমেন্টে আপনার মতামত জানান, আর ভিডিওটা সেই বন্ধুকে শেয়ার করেন যে এখনই ঢাকায় শিফট করার কথা ভাবছে!

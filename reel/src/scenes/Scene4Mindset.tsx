@@ -2,9 +2,10 @@ import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {useThree} from '@react-three/fiber';
 import {ThreeCanvas} from '@remotion/three';
-import {AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, interpolate, useVideoConfig} from 'remotion';
 import {COLORS, FONT_STACK} from '../config';
 import {clamp, pop, ramp} from '../lib/anim';
+import {sf, useT} from '../lib/timeline';
 import {applyCam, buildCamera, CamSpec, latLon, project} from '../lib/three-utils';
 import {Emoji, Glass, Headline} from '../components/ui';
 
@@ -35,7 +36,7 @@ const arcCurve = (a: THREE.Vector3, b: THREE.Vector3) => {
 };
 
 const Globe: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useT('mindset');
   const {camera} = useThree();
   applyCam(camera, CAM);
   const dots = useMemo(() => {
@@ -147,7 +148,7 @@ const Globe: React.FC = () => {
 };
 
 const GlobeLabels: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useT('mindset');
   const {width, height} = useVideoConfig();
   const cam = buildCamera(CAM, width / height);
   const m = new THREE.Matrix4().makeRotationFromEuler(globeEuler(f));
@@ -183,7 +184,7 @@ const KINETIC = [
 ];
 
 const Kinetic: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useT('mindset');
   const i = Math.min(2, Math.floor(f / 14));
   const lf = f - i * 14;
   const p = pop(lf, 0, {damping: 10, stiffness: 260});
@@ -200,7 +201,7 @@ const Kinetic: React.FC = () => {
 const STEPS = ['খরচ কমান', 'রানওয়ে বানান', 'বড় রিস্ক নিন'];
 
 export const Scene4Mindset: React.FC<{hideGlobe?: boolean}> = ({hideGlobe}) => {
-  const f = useCurrentFrame();
+  const f = useT('mindset');
   const {width, height} = useVideoConfig();
   const g = ramp(f, 36, 18);
   const h = pop(f, 42, {damping: 14});
@@ -222,7 +223,7 @@ export const Scene4Mindset: React.FC<{hideGlobe?: boolean}> = ({hideGlobe}) => {
       </div>
       <div style={{position: 'absolute', top: 1235, left: 0, right: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10}}>
         {STEPS.map((s, i) => {
-          const p = pop(f, 236 + i * 22, {damping: 12, stiffness: 200});
+          const p = pop(f, [222, 266, 318][i], {damping: 12, stiffness: 200});
           return (
             <React.Fragment key={s}>
               {i > 0 && <div style={{fontSize: 44, color: COLORS.muted, opacity: p, fontFamily: FONT_STACK}}>→</div>}

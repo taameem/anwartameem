@@ -10,7 +10,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'out');
 fs.mkdirSync(out, {recursive: true});
 
-const caps = buildCaptions(SCRIPT);
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'src/generated/manifest.json'), 'utf8'));
+const caps = buildCaptions(SCRIPT, manifest.voTiming?.words ?? null);
 const srt = caps
   .map((c, i) => `${i + 1}\n${framesToSrtTime(c.start, FPS)} --> ${framesToSrtTime(c.end, FPS)}\n${c.words.map((w) => w.text).join(' ')}\n`)
   .join('\n');
@@ -30,7 +31,10 @@ const lines = [
   'your take and save it as assets/subtitles.srt.',
   '',
 ];
-for (const s of SCRIPT) {
+const real = Object.fromEntries((manifest.voTiming?.scenes ?? SCRIPT).map((x) => [x.id, x]));
+if (manifest.voTiming) lines.push(`Voice track: assets/voiceover.wav (sped up ${manifest.voTiming.tempo}x to fit; scenes retimed to the narration)`, '');
+for (const d of SCRIPT) {
+  const s = {...d, ...real[d.id]};
   const text = stripMarkup(s.vo);
   const words = text.split(/\s+/).length;
   const secs = (s.to - s.from) / FPS;
