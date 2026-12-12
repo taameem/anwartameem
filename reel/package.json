@@ -1,0 +1,29 @@
+{
+  "name": "mymensingh-viral-reel",
+  "version": "1.0.0",
+  "description": "60s 9:16 Bangla Reel: Dhaka vs Mymensingh cost of living (Remotion)",
+  "scripts": {
+    "prepare-assets": "node scripts/build-voiceover.mjs && node scripts/scan-assets.mjs && node scripts/gen-sfx.mjs && node scripts/gen-subs.mjs",
+    "preview": "npm run prepare-assets && remotion studio src/index.ts",
+    "build": "npm run prepare-assets && node scripts/render.mjs",
+    "stills": "npm run prepare-assets && node scripts/render.mjs --stills"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/bundler": "^4.0.549",
+    "@remotion/cli": "^4.0.549",
+    "@remotion/renderer": "^4.0.549",
+    "@remotion/three": "^4.0.549",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.549",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/three": "^0.170.0",
+    "typescript": "^7.0.2"
+  },
+  "type": "module",
+  "private": true
+}

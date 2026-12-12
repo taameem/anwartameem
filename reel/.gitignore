@@ -1,0 +1,7 @@
+node_modules/
+public/assets/
+public/sfx/
+out/*.png
+out/stills/
+.cache/
+assets/voiceover.wav
